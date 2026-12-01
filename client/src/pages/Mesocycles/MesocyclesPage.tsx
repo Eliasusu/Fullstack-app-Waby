@@ -78,7 +78,7 @@ function MesocycleForm({ draft, setDraft, errors, submitLabel, onSubmit, onCance
             </div>
             <div className="sm:col-span-2">
                 <Label htmlFor={`${id}-start`} className="text-white-text/70">Empieza</Label>
-                <Input id={`${id}-start`} type="date" value={draft.startDate} onChange={(e) => setDraft({ ...draft, startDate: e.target.value })} />
+                <Input id={`${id}-start`} type="date" className="w-full sm:w-44" value={draft.startDate} onChange={(e) => setDraft({ ...draft, startDate: e.target.value })} />
                 <FieldError message={errors.startDate} />
             </div>
             <div className="flex gap-2 sm:col-span-2">
