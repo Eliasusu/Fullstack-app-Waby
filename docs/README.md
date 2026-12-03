@@ -8,7 +8,7 @@ Punto de entrada a la documentación de la entrega de Waby 1.0. Lo que todavía 
 |---|---|
 | Proposal actualizada | [`proposal.md`](proposal.md) (#90) |
 | Instrucciones de instalación | [README del repo](../readme.md) (#87) |
-| Minutas y tracking | Pendiente (#89) |
+| Metodología, minutas y tracking | [`metodologia.md`](metodologia.md) y [`minutas/`](minutas/) (#89) |
 | Documentación de la API | [`api.md`](api.md) |
 | Evidencia de los tests | [`tests.md`](tests.md) (#43) |
 | Video | Pendiente (#86) |
