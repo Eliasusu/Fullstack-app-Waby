@@ -46,25 +46,25 @@ function Login() {
 
                     }
                     <form className="w-full flex flex-col gap-3 pt-1" id="formLogin" onSubmit={onSubmit} noValidate>
-                        <h1 className="font-bold text-3xl text-white-text pb-1">Welcome!</h1>
+                        <h1 className="font-bold text-3xl text-white-text pb-1">¡Hola!</h1>
                         <div>
-                            <input className="w-full h-10 border-[1px] rounded-xl border-white/60 bg-grey-login p-2 font-normal text-sm caret-redHover focus:outline-none" type="text" placeholder="Username"
+                            <input className="w-full h-10 border-[1px] rounded-xl border-white/60 bg-grey-login p-2 font-normal text-sm caret-redHover focus:outline-none" type="text" placeholder="Usuario"
                                 {...register('username', { required: true })} />
                             {
-                                errors.username && <span className="text-red text-xs">Username is required</span>
+                                errors.username && <span className="text-red text-xs">Ingresá tu usuario</span>
                             }
                         </div>
                         <div>
-                            <input className="w-full h-10 border-[1px] rounded-xl border-white/60 bg-grey-login p-2 font-normal text-sm caret-redHover focus:outline-none" type="password" placeholder="Password"
+                            <input className="w-full h-10 border-[1px] rounded-xl border-white/60 bg-grey-login p-2 font-normal text-sm caret-redHover focus:outline-none" type="password" placeholder="Contraseña"
                                 {...register('password', { required: true })} />
                             {
-                                errors.password && <span className="text-red text-xs">Password is required</span>
+                                errors.password && <span className="text-red text-xs">Ingresá tu contraseña</span>
                             }
                         </div>
-                        <button className="w-full h-10 rounded-xl bg-red p-2 hover:bg-redHover transition font-bold" type="submit">Sign In</button>
+                        <button className="w-full h-10 rounded-xl bg-red p-2 hover:bg-redHover transition font-bold" type="submit">Iniciar sesión</button>
                         <div className="flex justify-center">
-                            <p className="font-normal text-sm mr-1">Don't have an account?</p>
-                            <a className="text-sm" href="/register">Sign Up</a>
+                            <p className="font-normal text-sm mr-1">¿No tenés cuenta?</p>
+                            <a className="text-sm" href="/register">Registrate</a>
                         </div>
 
                     </form>

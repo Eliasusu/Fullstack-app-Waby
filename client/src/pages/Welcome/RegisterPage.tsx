@@ -57,33 +57,33 @@ function RegisterUser() {
                         ))
                     }
                     <form className="w-full flex flex-col gap-3 pt-1" id="formLogin" onSubmit={onSubmit} noValidate>
-                        <h1 className="font-bold text-3xl text-white-text pb-1">Register</h1>
+                        <h1 className="font-bold text-3xl text-white-text pb-1">Registro</h1>
                         <div className="w-full">
                             <input className={inputClass} type="email" placeholder="Email" {...register('email')} />
                             {errors.email && <span className="text-red text-xs">{errors.email.message}</span>}
                         </div>
                         <div>
-                            <input className={inputClass} type="password" placeholder="Password" {...register('password')} />
+                            <input className={inputClass} type="password" placeholder="Contraseña" {...register('password')} />
                             {errors.password && <span className="text-red text-xs">{errors.password.message}</span>}
                         </div>
                         <div>
-                            <input className={inputClass} type="text" placeholder="Username" id="username" {...register('username')} />
+                            <input className={inputClass} type="text" placeholder="Usuario" id="username" {...register('username')} />
                             {errors.username && <span className="text-red text-xs">{errors.username.message}</span>}
                         </div>
                         <div>
-                            <input className={inputClass} type="text" placeholder="Full name" {...register('name')} />
+                            <input className={inputClass} type="text" placeholder="Nombre completo" {...register('name')} />
                             {errors.name && <span className="text-red text-xs">{errors.name.message}</span>}
                         </div>
                         <div>
-                            <input className={inputClass} type="date" placeholder="Birthday" {...register('birthdate')} />
+                            <input className={inputClass} type="date" placeholder="Fecha de nacimiento" {...register('birthdate')} />
                             {errors.birthdate && <span className="text-red text-xs">{errors.birthdate.message}</span>}
                         </div>
                         <div>
-                            <input className={inputClass} type="number" step="0.1" placeholder="Weight (kg)" {...register('bodyWeightKg', { valueAsNumber: true })} />
+                            <input className={inputClass} type="number" step="0.1" placeholder="Peso (kg)" {...register('bodyWeightKg', { valueAsNumber: true })} />
                             {errors.bodyWeightKg && <span className="text-red text-xs">{errors.bodyWeightKg.message}</span>}
                         </div>
                         <div>
-                            <input className={inputClass} type="number" placeholder="Height (cm)" {...register('heightCm', { valueAsNumber: true })} />
+                            <input className={inputClass} type="number" placeholder="Altura (cm)" {...register('heightCm', { valueAsNumber: true })} />
                             {errors.heightCm && <span className="text-red text-xs">{errors.heightCm.message}</span>}
                         </div>
                         <div>
@@ -95,10 +95,10 @@ function RegisterUser() {
                             </select>
                             {errors.trainingMethodId && <span className="text-red text-xs">Elegí un método de entrenamiento</span>}
                         </div>
-                        <button className="w-full h-10 rounded-xl bg-red p-2 hover:bg-redHover transition font-bold" type="submit">Sign Up</button>
+                        <button className="w-full h-10 rounded-xl bg-red p-2 hover:bg-redHover transition font-bold" type="submit">Registrarme</button>
                         <div className="flex justify-center">
-                            <p className="font-normal text-sm mr-1">Do you have an account?</p>
-                            <a className="text-sm" href="/login">Sign In</a>
+                            <p className="font-normal text-sm mr-1">¿Ya tenés cuenta?</p>
+                            <a className="text-sm" href="/login">Iniciá sesión</a>
                         </div>
 
                     </form>

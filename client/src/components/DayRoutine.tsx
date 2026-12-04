@@ -51,12 +51,12 @@ export const DayRoutine = ({ date }: { date: Date }) => {
           <Table className="">
             <TableHeader>
               <TableRow className="border-b border-white/20">
-                <TableHead className="text-white/90">Exercise</TableHead>
-                <TableHead className="text-white/90">Comment</TableHead>
-                <TableHead className="text-right text-white/90">Sets</TableHead>
-                <TableHead className="text-right text-white/90">Reps / Secs</TableHead>
-                <TableHead className="text-right text-white/90">Weight (kg)</TableHead>
-                <TableHead className="text-right text-white/90">Rest (s)</TableHead>
+                <TableHead className="text-white/90">Ejercicio</TableHead>
+                <TableHead className="text-white/90">Comentario</TableHead>
+                <TableHead className="text-right text-white/90">Series</TableHead>
+                <TableHead className="text-right text-white/90">Reps / Segs</TableHead>
+                <TableHead className="text-right text-white/90">Peso (kg)</TableHead>
+                <TableHead className="text-right text-white/90">Descanso (s)</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

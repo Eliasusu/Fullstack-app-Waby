@@ -11,7 +11,7 @@ Punto de entrada a la documentación de la entrega de Waby 1.0. Lo que todavía 
 | Metodología, minutas y tracking | [`metodologia.md`](metodologia.md) y [`minutas/`](minutas/) (#89) |
 | Documentación de la API | [`api.md`](api.md) |
 | Evidencia de los tests | [`tests.md`](tests.md) (#43) |
-| Video | Pendiente (#86) |
+| Video | [Demo en YouTube](https://youtu.be/bNZ4BwH6unw) (#86) |
 | Deploy | Con Docker, un comando: [`pnpm app:up`](../readme.md#con-un-comando-docker) (#85) |
 
 ## Proceso y decisiones

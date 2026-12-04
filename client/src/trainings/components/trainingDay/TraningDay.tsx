@@ -189,7 +189,7 @@ export const TrainingDay = () => {
       notifyErrors([...new Set(failed)])
       return
     }
-    notifyResult({ ok: true, data: undefined }, { title: "Training created", description: "The training has been created successfully." })
+    notifyResult({ ok: true, data: undefined }, { title: "Entrenamiento creado" })
     setNewTrainingName('')
     setNewTrainingDates([])
     setNewMesocycleId('')
@@ -228,7 +228,7 @@ export const TrainingDay = () => {
       return
     }
     const result = await updateTrainingItem(training.id, item.id, validation.data)
-    if (notifyResult(result, { title: "Exercise updated" })) {
+    if (notifyResult(result, { title: "Ítem actualizado" })) {
       setEditingItemId(null)
       setItemDraft(null)
     }
@@ -236,7 +236,7 @@ export const TrainingDay = () => {
 
   const handleDeleteItem = async (item: TrainingItem) => {
     if (!training) return
-    notifyResult(await deleteTrainingItem(training.id, item.id), { title: "Exercise deleted", description: "The exercise has been deleted successfully." })
+    notifyResult(await deleteTrainingItem(training.id, item.id), { title: "Ítem borrado" })
   }
 
   const handleSubmitCreateItem = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -249,7 +249,7 @@ export const TrainingDay = () => {
     setItemErrors(validation.ok ? {} : withVolume(validation.errors))
     if (!validation.ok) return
     const result = await addTrainingItem(training.id, validation.data)
-    if (notifyResult(result, { title: "Exercise added", description: "The exercise has been added successfully." })) {
+    if (notifyResult(result, { title: "Ítem agregado" })) {
       setNewItem(emptyNewItem)
       setItemErrors({})
       setIsAddItemDialogOpen(false)
@@ -279,7 +279,7 @@ export const TrainingDay = () => {
 
   return (
     <BoxContainer width={boxWidth} height="" padding="my-5">
-      <h2 className="text-2xl font-semibold text-white m-5">Training</h2>
+      <h2 className="text-2xl font-semibold text-white m-5">Entrenamiento</h2>
       <ContextMenu>
         <ContextMenuTrigger>
           <Calendar
@@ -324,14 +324,14 @@ export const TrainingDay = () => {
             <TableHeader>
               <TableRow className="border-b border-white/20">
                 <TableHead className="text-white/90"></TableHead>
-                <TableHead className="text-white/90">Exercise</TableHead>
-                <TableHead className="text-white/90">Comment</TableHead>
-                <TableHead className="text-center text-white/90">Sets</TableHead>
-                <TableHead className="text-center text-white/90">Reps / Secs</TableHead>
-                <TableHead className="text-center text-white/90">Weight (kg)</TableHead>
-                <TableHead className="text-center text-white/90">Rest (s)</TableHead>
-                <TableHead className="text-center text-white/90">Delete</TableHead>
-                <TableHead className="text-center text-white/90">Modify</TableHead>
+                <TableHead className="text-white/90">Ejercicio</TableHead>
+                <TableHead className="text-white/90">Comentario</TableHead>
+                <TableHead className="text-center text-white/90">Series</TableHead>
+                <TableHead className="text-center text-white/90">Reps / Segs</TableHead>
+                <TableHead className="text-center text-white/90">Peso (kg)</TableHead>
+                <TableHead className="text-center text-white/90">Descanso (s)</TableHead>
+                <TableHead className="text-center text-white/90">Borrar</TableHead>
+                <TableHead className="text-center text-white/90">Editar</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -353,9 +353,9 @@ export const TrainingDay = () => {
                       </PopoverTrigger>
                       <PopoverContent className="w-[200px] p-0">
                         <Command>
-                          <CommandInput placeholder="Search exercise..." />
+                          <CommandInput placeholder="Buscar ejercicio..." />
                           <CommandList>
-                            <CommandEmpty>No exercise found.</CommandEmpty>
+                            <CommandEmpty>No se encontraron ejercicios.</CommandEmpty>
                             <CommandGroup>
                               {allExercises
                                 .filter((exercise) => exercise.metricType === item.exercise.metricType)
@@ -423,20 +423,20 @@ export const TrainingDay = () => {
                   variant="ghost"
                   className="w-full text-gray-100 bg-primary hover:text-gray-200 hover:bg-redHover mt-4"
                 >
-                  Add exercise
+                  Agregar Ítem
                 </Button>
               </DialogTrigger>
               <DialogContent className="sm:max-w-[425px]">
                 <DialogHeader>
-                  <DialogTitle>Add New Exercise</DialogTitle>
+                  <DialogTitle>Nuevo Ítem</DialogTitle>
                 </DialogHeader>
                 <form className="grid gap-4 py-4" onSubmit={handleSubmitCreateItem}>
                   <div className="grid grid-cols-4 items-center gap-4">
-                    <label htmlFor="exercise" className="text-right">Exercise</label>
+                    <label htmlFor="exercise" className="text-right">Ejercicio</label>
                     <div className="col-span-3">
                       <Select onValueChange={(value) => setNewItem({ ...newItem, exerciseId: Number(value) })}>
                         <SelectTrigger className="">
-                          <SelectValue placeholder='Select a exercise' />
+                          <SelectValue placeholder='Elegí un ejercicio' />
                         </SelectTrigger>
                         <SelectContent>
                           {allExercises.map((exercise) => (
@@ -450,7 +450,7 @@ export const TrainingDay = () => {
                     </div>
                   </div>
                   <div className="grid grid-cols-4 items-center gap-4">
-                    <label htmlFor="comment" className="text-right">Comment</label>
+                    <label htmlFor="comment" className="text-right">Comentario</label>
                     <Input
                       id="comment"
                       value={newItem.comment}
@@ -459,7 +459,7 @@ export const TrainingDay = () => {
                     <div className="col-span-3 col-start-2 -mt-3"><FieldError message={itemErrors.comment} /></div>
                   </div>
                   <div className="grid grid-cols-4 items-center gap-4">
-                    <label htmlFor="sets" className="text-right">Sets</label>
+                    <label htmlFor="sets" className="text-right">Series</label>
                     <Input
                       id="sets"
                       type="number"
@@ -469,7 +469,7 @@ export const TrainingDay = () => {
                     <div className="col-span-3 col-start-2 -mt-3"><FieldError message={itemErrors.sets} /></div>
                   </div>
                   <div className="grid grid-cols-4 items-center gap-4">
-                    <label htmlFor="volume" className="text-right">{newItemExercise?.metricType === 'TIME' ? 'Seconds' : 'Reps'}</label>
+                    <label htmlFor="volume" className="text-right">{newItemExercise?.metricType === 'TIME' ? 'Segundos' : 'Reps'}</label>
                     <Input
                       id="volume"
                       type="number"
@@ -479,7 +479,7 @@ export const TrainingDay = () => {
                     <div className="col-span-3 col-start-2 -mt-3"><FieldError message={itemErrors.volume} /></div>
                   </div>
                   <div className="grid grid-cols-4 items-center gap-4 ">
-                    <label htmlFor="weight" className="text-right">Weight (kg)</label>
+                    <label htmlFor="weight" className="text-right">Peso (kg)</label>
                     <Input
                       id="weight"
                       type="number"
@@ -491,7 +491,7 @@ export const TrainingDay = () => {
                     <div className="col-span-3 col-start-2 -mt-3"><FieldError message={itemErrors.weightKg} /></div>
                   </div>
                   <div className="grid grid-cols-4 items-center gap-4">
-                    <label htmlFor="rest" className="text-right">Rest (s)</label>
+                    <label htmlFor="rest" className="text-right">Descanso (s)</label>
                     <Input
                       id="rest"
                       type="number"
@@ -500,7 +500,7 @@ export const TrainingDay = () => {
                       className="col-span-3 bg-grey-box border-gray-600 w-full" />
                     <div className="col-span-3 col-start-2 -mt-3"><FieldError message={itemErrors.restSeconds} /></div>
                   </div>
-                  <Button type="submit">Add Exercise</Button>
+                  <Button type="submit">Agregar Ítem</Button>
                 </form>
               </DialogContent>
             </Dialog>
@@ -510,16 +510,16 @@ export const TrainingDay = () => {
                   variant="ghost"
                   className="w-full text-gray-100 bg-secondary hover:text-gray-200 hover:bg-secondary/40 mt-4"
                 >
-                  Modify Training
+                  Editar Entrenamiento
                 </Button>
               </DialogTrigger>
               <DialogContent aria-describedby="modify-training-description">
                 <DialogHeader>
-                  <DialogTitle>Modify Training</DialogTitle>
+                  <DialogTitle>Editar Entrenamiento</DialogTitle>
                 </DialogHeader>
                 <form className="grid gap-4 py-4" onSubmit={handleSubmitUpdateTraining}>
                   <div className="grid grid-cols-4 items-center gap-4">
-                    <label htmlFor="trainingName" className="text-right">Name</label>
+                    <label htmlFor="trainingName" className="text-right">Nombre</label>
                     <Input
                       id="trainingName"
                       value={trainingName}
@@ -527,7 +527,7 @@ export const TrainingDay = () => {
                       className="col-span-3 w-full" />
                     <div className="col-span-3 col-start-2 -mt-3"><FieldError message={modifyErrors.name} /></div>
                   </div>
-                  <Button type="submit" variant={"outline"}>Save Changes</Button>
+                  <Button type="submit" variant={"outline"}>Guardar cambios</Button>
                 </form>
               </DialogContent>
             </Dialog>
@@ -560,16 +560,16 @@ export const TrainingDay = () => {
                 variant="ghost"
                 className="w-full text-gray-100 bg-primary hover:text-gray-200 hover:bg-redHover mt-4"
               >
-                Create Training
+                Crear Entrenamiento
               </Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>Create New Training</DialogTitle>
+                <DialogTitle>Nuevo Entrenamiento</DialogTitle>
               </DialogHeader>
               <form className="grid gap-4 py-4" onSubmit={handleSubmitCreateTraining}>
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <label htmlFor="newTrainingName" className="text-right">Name</label>
+                  <label htmlFor="newTrainingName" className="text-right">Nombre</label>
                   <Input
                     id='newTrainingName'
                     value={newTrainingName}
@@ -594,7 +594,7 @@ export const TrainingDay = () => {
                   </select>
                 </div>
                 <div id="conteiner frecuency" className="m-auto text-center w-max h-max">
-                  <label htmlFor="frecuency" className="">Frecuency</label>
+                  <label htmlFor="frecuency" className="">Días</label>
                   <div className="">
                     <Calendar
                       id="frecuency"
@@ -606,7 +606,7 @@ export const TrainingDay = () => {
                   </div>
                   <FieldError message={createErrors.days} />
                 </div>
-                <Button type="submit">Create Training</Button>
+                <Button type="submit">Crear Entrenamiento</Button>
               </form>
             </DialogContent>
           </Dialog>

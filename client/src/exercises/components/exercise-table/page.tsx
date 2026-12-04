@@ -31,11 +31,11 @@ export default function ExercisesTable({ data, loading = false }: Props) {
       notifyErrors(errorList(validation.errors, labels));
       return;
     }
-    notifyResult(await editarExercise(exercise.id, validation.data), { title: "Exercise updated" });
+    notifyResult(await editarExercise(exercise.id, validation.data), { title: "Ejercicio actualizado" });
   };
 
   const deleteExercise = async (exercise: Exercise) => {
-    notifyResult(await removeExercise(exercise.id), { title: "Exercise deleted", description: `${exercise.name} was deleted.` });
+    notifyResult(await removeExercise(exercise.id), { title: "Ejercicio borrado", description: `Se borró ${exercise.name}.` });
   };
 
   const exerciseColumns = columns({ removeExercise: deleteExercise, saveExercise, editingId, setEditingId, editedExercise, setEditedExercise });

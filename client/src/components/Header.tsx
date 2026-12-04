@@ -55,7 +55,7 @@ export default function Header() {
           <DropdownMenuItem
             className='font-light hover:bg-grey-box'
             onClick={() => navigate('/profile')}
-          >Profile</DropdownMenuItem>
+          >Perfil</DropdownMenuItem>
           {/* Solo un admin ve el acceso a Administración (nota 76). */}
           {isAdmin && (
             <DropdownMenuItem
@@ -64,7 +64,7 @@ export default function Header() {
             >Administración</DropdownMenuItem>
           )}
           <DropdownMenuSeparator />
-          <DropdownMenuItem className='hover:bg-grey-box' onClick={onClick}>Log out</DropdownMenuItem>
+          <DropdownMenuItem className='hover:bg-grey-box' onClick={onClick}>Cerrar sesión</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     </header>

@@ -8,20 +8,20 @@ test('crear un Ejercicio lo suma a "Tus ejercicios"', async ({ page, loginAsDemo
 
     // El alta se abre desde un grupo muscular.
     await page.getByText('Espalda', { exact: true }).click();
-    await page.getByRole('button', { name: 'Add Exercise' }).click();
+    await page.getByRole('button', { name: 'Agregar Ejercicio' }).click();
 
-    const dialog = page.getByRole('dialog', { name: 'Add an exercise' });
+    const dialog = page.getByRole('dialog', { name: 'Nuevo Ejercicio' });
     await dialog.getByLabel('Nombre').fill(name);
     await dialog.getByLabel('Descripción').fill('Colgado de la barra baja, pecho a la barra.');
     const pick = async (trigger: string, option: string) => {
         await dialog.getByRole('combobox').filter({ hasText: trigger }).click();
         await page.getByRole('option', { name: option, exact: true }).click();
     };
-    await pick('Select method', 'Calistenia');
+    await pick('Elegí un método', 'Calistenia');
     // El grupo viene elegido porque el alta se abrió desde "Espalda".
     await expect(dialog.getByRole('combobox').filter({ hasText: 'Espalda' })).toBeVisible();
-    await pick('Select difficulty', 'Fácil');
-    await pick('Select movement pattern', 'Tracción');
+    await pick('Elegí la dificultad', 'Fácil');
+    await pick('Elegí el patrón de movimiento', 'Tracción');
     await pick('Repeticiones o tiempo', 'Repeticiones');
     await dialog.getByRole('button', { name: 'Cargar' }).click();
 

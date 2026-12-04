@@ -110,8 +110,8 @@ describe('metas: CRUD', () => {
 });
 
 /**
- * Progreso de la Meta: núcleo del CU "Registrar una meta" (TODO(elias) en goals/goal-progress.ts).
- * Es la spec ejecutable del cálculo: hasta que se implemente, los que esperan un valor fallan.
+ * Progreso de la Meta: núcleo del CU "Registrar una meta" (goals/goal-progress.ts).
+ * Es la spec ejecutable del cálculo.
  */
 describe('metas: progreso derivado de los ítems completados del mesociclo', () => {
     test('REPS: el mejor valor entre los ítems completados de entrenamientos de ese mesociclo', async () => {

@@ -47,7 +47,7 @@ export function ProfileForm() {
         });
         setErrors(validation.ok ? {} : validation.errors);
         if (!validation.ok) return;
-        notifyResult(await updateProfile(validation.data), { title: "Profile updated", description: "Your profile has been updated" });
+        notifyResult(await updateProfile(validation.data), { title: "Perfil actualizado", description: "Se guardaron los cambios de tu perfil" });
     };
 
     const handleChange = (evt: React.ChangeEvent<HTMLInputElement>) => {
@@ -56,9 +56,9 @@ export function ProfileForm() {
     };
 
     const handleDelete = async () => {
-        if (!window.confirm("Are you sure you want to delete your profile?")) return;
+        if (!window.confirm("¿Seguro que querés eliminar tu perfil?")) return;
         // Se espera a que la API borre la cuenta antes de salir (nota 56).
-        if (notifyResult(await deleteProfile(), { title: "Profile deleted", description: "Your profile has been deleted" })) {
+        if (notifyResult(await deleteProfile(), { title: "Perfil eliminado", description: "Se eliminó tu cuenta" })) {
             navigate('/');
         }
     };
@@ -67,18 +67,18 @@ export function ProfileForm() {
         <>
             <div className="flex justify-center my-8">
                 <BoxContainer width={boxWidth} height="w-[340]" padding="p-5">
-                    <h1 className="font-bold text-2xl text-white-text pb-1">Profile</h1>
-                    <p className="text-white-text text-sm pb-3">Update your profile</p>
+                    <h1 className="font-bold text-2xl text-white-text pb-1">Perfil</h1>
+                    <p className="text-white-text text-sm pb-3">Actualizá tus datos</p>
                     <div className="flex flex-col items-center justify-center w-auto">
                         <form className="w-full flex flex-col gap-3 pt-1" id="formProfile" onSubmit={onSubmit} noValidate>
                             <div>
-                                <Label htmlFor="username" className="text-white-text/60">Username</Label>
-                                <Input type="text" id="username" name="username" placeholder="Username" className="w-full" value={values.username} onChange={handleChange} />
+                                <Label htmlFor="username" className="text-white-text/60">Usuario</Label>
+                                <Input type="text" id="username" name="username" placeholder="Usuario" className="w-full" value={values.username} onChange={handleChange} />
                                 <FieldError message={errors.username} />
                             </div>
                             <div>
-                                <Label htmlFor="name" className="text-white/60">Full name</Label>
-                                <Input type="text" id="name" name="name" placeholder="Name" className="w-full" value={values.name} onChange={handleChange} />
+                                <Label htmlFor="name" className="text-white/60">Nombre completo</Label>
+                                <Input type="text" id="name" name="name" placeholder="Nombre" className="w-full" value={values.name} onChange={handleChange} />
                                 <FieldError message={errors.name} />
                             </div>
                             <div>
@@ -87,23 +87,23 @@ export function ProfileForm() {
                                 <FieldError message={errors.email} />
                             </div>
                             <div>
-                                <Label htmlFor="phone" className="text-white/60">Phone</Label>
-                                <Input type="text" id="phone" name="phone" placeholder="Phone" className="w-full" value={values.phone} onChange={handleChange} />
+                                <Label htmlFor="phone" className="text-white/60">Teléfono</Label>
+                                <Input type="text" id="phone" name="phone" placeholder="Teléfono" className="w-full" value={values.phone} onChange={handleChange} />
                                 <FieldError message={errors.phone} />
                             </div>
                             <div>
-                                <Label htmlFor="bodyWeightKg" className="text-white/60">Body weight (kg)</Label>
-                                <Input type="number" step="0.1" id="bodyWeightKg" name="bodyWeightKg" placeholder="Body Weight" className="w-full" value={values.bodyWeightKg} onChange={handleChange} />
+                                <Label htmlFor="bodyWeightKg" className="text-white/60">Peso corporal (kg)</Label>
+                                <Input type="number" step="0.1" id="bodyWeightKg" name="bodyWeightKg" placeholder="Peso corporal" className="w-full" value={values.bodyWeightKg} onChange={handleChange} />
                                 <FieldError message={errors.bodyWeightKg} />
                             </div>
                             <div>
-                                <Label htmlFor="heightCm" className="text-white/60">Height (cm)</Label>
-                                <Input type="number" id="heightCm" name="heightCm" placeholder="Height" className="w-full" value={values.heightCm} onChange={handleChange} />
+                                <Label htmlFor="heightCm" className="text-white/60">Altura (cm)</Label>
+                                <Input type="number" id="heightCm" name="heightCm" placeholder="Altura" className="w-full" value={values.heightCm} onChange={handleChange} />
                                 <FieldError message={errors.heightCm} />
                             </div>
 
-                            <Button type="submit" className="bg-secondary">Update Profile</Button>
-                            <Button type="button" onClick={handleDelete}>Delete Profile</Button>
+                            <Button type="submit" className="bg-secondary">Guardar cambios</Button>
+                            <Button type="button" onClick={handleDelete}>Eliminar perfil</Button>
                         </form>
                     </div>
                 </BoxContainer >

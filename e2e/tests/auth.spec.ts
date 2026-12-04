@@ -16,12 +16,12 @@ test.describe('sesión', () => {
     test('logout vuelve al login y las rutas protegidas redirigen', async ({ page, loginAsDemo }) => {
         await loginAsDemo();
         await page.locator('header').getByRole('button').click();
-        await page.getByRole('menuitem', { name: 'Log out' }).click();
+        await page.getByRole('menuitem', { name: 'Cerrar sesión' }).click();
         await expect(page).toHaveURL(/\/login$/);
 
         // Sin sesión, una ruta protegida lleva al login, también recargando.
         await page.goto('/goals');
         await expect(page).toHaveURL(/\/login$/);
-        await expect(page.getByRole('button', { name: 'Sign In' })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Iniciar sesión' })).toBeVisible();
     });
 });

@@ -10,12 +10,14 @@ Es **Waby 1.0**, el proyecto de la facultad (UTN FRRo) de Franco Libera y Elias 
 1. **Biblioteca de Ejercicios**: cada Usuario crea sus Ejercicios, con Método de entrenamiento (Calistenia o Gimnasio), Grupos musculares, dificultad, patrón de movimiento (empuje, tracción, piernas o core) y forma de medir (repeticiones o segundos, para holds e isométricos).
 2. **Mesociclos y Entrenamientos**: los Entrenamientos son lo planificado para un día, con sus Ítems (Ejercicio, series, reps o segundos, peso, descanso y comentario). Se agrupan en Mesociclos de Fuerza, Hipertrofia o Descarga, o quedan sueltos.
 3. **Calendario**: los Entrenamientos se ven y se organizan por fecha, y se marcan como completados.
-4. **Metas y sobrecarga progresiva**: una Meta fija un objetivo de reps, peso o segundos sobre un Ejercicio, con fecha de inicio y, opcionalmente, de fin. Su progreso es el mejor valor entre los Ítems completados de ese Ejercicio dentro de esas fechas.
+4. **Metas y sobrecarga progresiva**: una Meta fija un objetivo de reps, peso o segundos sobre un Ejercicio, y pertenece a un Mesociclo. Su progreso es el mejor valor entre los Ítems completados de ese Ejercicio en los Entrenamientos de ese Mesociclo.
 5. **Dos niveles de acceso**: el Usuario gestiona sus propios datos y el Admin, además, los catálogos de Métodos de entrenamiento y Grupos musculares.
 
 ## Documentación
 
 El punto de entrada de la documentación de la entrega es [`docs/README.md`](docs/README.md): API, tests, decisiones y auditorías.
+
+Video de la demo: https://youtu.be/bNZ4BwH6unw
 
 ## Cómo levantar el proyecto
 

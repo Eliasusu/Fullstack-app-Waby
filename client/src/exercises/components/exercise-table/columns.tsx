@@ -19,11 +19,11 @@ const selectOptions: Partial<Record<EditableKey, { value: string; label: string 
 };
 
 const headers: Record<EditableKey, string> = {
-  name: 'Name',
-  description: 'Description',
-  difficulty: 'Difficulty',
-  movementPattern: 'Pattern',
-  metricType: 'Measured by',
+  name: 'Nombre',
+  description: 'Descripción',
+  difficulty: 'Dificultad',
+  movementPattern: 'Patrón',
+  metricType: 'Se mide por',
 };
 
 export const columns = ({ removeExercise, saveExercise, editingId, setEditingId, editedExercise, setEditedExercise }: {
@@ -81,7 +81,7 @@ export const columns = ({ removeExercise, saveExercise, editingId, setEditingId,
     createEditableCell('description'),
     {
       accessorKey: 'muscleGroups',
-      header: 'Muscle Groups',
+      header: 'Grupos musculares',
       cell: ({ row }) => row.original.muscleGroups.map((group) => group.name).join(', '),
     },
     createEditableCell('difficulty'),
@@ -125,7 +125,7 @@ export const columns = ({ removeExercise, saveExercise, editingId, setEditingId,
               variant="ghost"
               size="icon"
               onClick={() => {
-                if (window.confirm(`Are you sure you want to delete ${exercise.name}?`)) {
+                if (window.confirm(`¿Borrar ${exercise.name}?`)) {
                   removeExercise(exercise);
                 }
               }}

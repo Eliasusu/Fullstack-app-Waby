@@ -49,7 +49,7 @@ function GoalForm({ draft, setDraft, exercises, mesocycles, lockExercise, errors
     return (
         <>
             <div className="grid grid-cols-4 items-center gap-4">
-                <Label className="text-right">Exercise</Label>
+                <Label className="text-right">Ejercicio</Label>
                 <div className="col-span-3">
                     <Select
                         disabled={lockExercise}
@@ -61,7 +61,7 @@ function GoalForm({ draft, setDraft, exercises, mesocycles, lockExercise, errors
                         }}
                     >
                         <SelectTrigger>
-                            <SelectValue placeholder="Select an exercise" />
+                            <SelectValue placeholder="Elegí un ejercicio" />
                         </SelectTrigger>
                         <SelectContent>
                             {exercises.map((e) => (
@@ -73,7 +73,7 @@ function GoalForm({ draft, setDraft, exercises, mesocycles, lockExercise, errors
                 <div className="col-span-3 col-start-2 -mt-3"><FieldError message={errors.exerciseId} /></div>
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
-                <Label className="text-right">Type</Label>
+                <Label className="text-right">Tipo</Label>
                 <div className="col-span-3">
                     <Select
                         disabled={!exercise}
@@ -81,7 +81,7 @@ function GoalForm({ draft, setDraft, exercises, mesocycles, lockExercise, errors
                         onValueChange={(value) => setDraft((prev) => ({ ...prev, targetType: value as GoalTargetType }))}
                     >
                         <SelectTrigger>
-                            <SelectValue placeholder="Select a goal type" />
+                            <SelectValue placeholder="Elegí un tipo de objetivo" />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectGroup>
@@ -95,20 +95,20 @@ function GoalForm({ draft, setDraft, exercises, mesocycles, lockExercise, errors
                 <div className="col-span-3 col-start-2 -mt-3"><FieldError message={errors.targetType} /></div>
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="targetValue" className="text-right">Goal</Label>
+                <Label htmlFor="targetValue" className="text-right">Objetivo</Label>
                 <Input id="targetValue" type="number" step="0.5" className="col-span-3" value={draft.targetValue}
                     onChange={(e) => { const targetValue = e.target.value; setDraft((prev) => ({ ...prev, targetValue })); }} />
                 <div className="col-span-3 col-start-2 -mt-3"><FieldError message={errors.targetValue} /></div>
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
-                <Label className="text-right">Mesocycle</Label>
+                <Label className="text-right">Mesociclo</Label>
                 <div className="col-span-3">
                     <Select
                         value={draft.mesocycleId?.toString() ?? ""}
                         onValueChange={(value) => setDraft((prev) => ({ ...prev, mesocycleId: Number(value) }))}
                     >
-                        <SelectTrigger aria-label="Mesocycle">
-                            <SelectValue placeholder={mesocycles.length ? "Select a mesocycle" : "Create a mesocycle first"} />
+                        <SelectTrigger aria-label="Mesociclo">
+                            <SelectValue placeholder={mesocycles.length ? "Elegí un Mesociclo" : "Primero creá un Mesociclo"} />
                         </SelectTrigger>
                         <SelectContent>
                             {mesocycles.map((m) => (
@@ -148,8 +148,8 @@ export default function GoalsTable() {
     }, []);
 
     const handleDelete = async (goal: Goal) => {
-        if (!window.confirm(`Are you sure you want to delete the goal for ${goal.exercise.name}?`)) return;
-        notifyResult(await remove(goal.id), { title: "Goal deleted" });
+        if (!window.confirm(`¿Borrar la Meta de ${goal.exercise.name}?`)) return;
+        notifyResult(await remove(goal.id), { title: "Meta borrada" });
     };
 
     const handleCreate = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -158,7 +158,7 @@ export default function GoalsTable() {
         const validation = validate(CreateGoalSchema, toPayload(newGoal));
         setCreateErrors(validation.ok ? {} : validation.errors);
         if (!validation.ok) return;
-        if (notifyResult(await create(validation.data), { title: "Goal created" })) {
+        if (notifyResult(await create(validation.data), { title: "Meta creada" })) {
             setNewGoal(emptyDraft());
             setIsAddDialogOpen(false);
         }
@@ -187,7 +187,7 @@ export default function GoalsTable() {
         if (targetValue === undefined) errors.targetValue = 'Este campo es obligatorio';
         setEditErrors(errors);
         if (!validation.ok || Object.keys(errors).length > 0) return;
-        if (notifyResult(await update(editingGoal.id, validation.data), { title: "Goal updated" })) {
+        if (notifyResult(await update(editingGoal.id, validation.data), { title: "Meta actualizada" })) {
             setEditingGoal(null);
         }
     };
@@ -195,19 +195,19 @@ export default function GoalsTable() {
     return (
         <BoxContainer width={boxWidth} height="" padding="my-5">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-2xl font-medium mb-5">Goals</CardTitle>
+                <CardTitle className="text-2xl font-medium mb-5">Metas</CardTitle>
             </CardHeader>
             <CardContent>
                 <div className="border border-white/30 rounded-xl">
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead className="text-center">Exercise</TableHead>
-                                <TableHead className="text-center">Current</TableHead>
-                                <TableHead className="text-center">Goal</TableHead>
-                                <TableHead className="text-center">Mesocycle</TableHead>
-                                <TableHead className="text-center">Delete</TableHead>
-                                <TableHead className="text-center">Edit</TableHead>
+                                <TableHead className="text-center">Ejercicio</TableHead>
+                                <TableHead className="text-center">Actual</TableHead>
+                                <TableHead className="text-center">Objetivo</TableHead>
+                                <TableHead className="text-center">Mesociclo</TableHead>
+                                <TableHead className="text-center">Borrar</TableHead>
+                                <TableHead className="text-center">Editar</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -244,11 +244,11 @@ export default function GoalsTable() {
                 <Dialog open={editingGoal !== null} onOpenChange={(open) => !open && setEditingGoal(null)}>
                     <DialogContent>
                         <DialogHeader>
-                            <DialogTitle>Edit goal</DialogTitle>
+                            <DialogTitle>Editar Meta</DialogTitle>
                         </DialogHeader>
                         <form className="grid gap-4 py-4" onSubmit={handleUpdate}>
                             <GoalForm draft={editDraft} setDraft={setEditDraft} exercises={allExercises} mesocycles={mesocycles} lockExercise errors={editErrors} />
-                            <Button type="submit">Update goal</Button>
+                            <Button type="submit">Guardar cambios</Button>
                         </form>
                     </DialogContent>
                 </Dialog>
@@ -258,16 +258,16 @@ export default function GoalsTable() {
                             variant="ghost"
                             className="w-full text-gray-100 bg-primary hover:text-gray-200 hover:bg-redHover mt-4"
                         >
-                            Add new goal
+                            Agregar Meta
                         </Button>
                     </DialogTrigger>
                     <DialogContent>
                         <DialogHeader>
-                            <DialogTitle>New goal</DialogTitle>
+                            <DialogTitle>Nueva Meta</DialogTitle>
                         </DialogHeader>
                         <form className="grid gap-4 py-4" onSubmit={handleCreate}>
                             <GoalForm draft={newGoal} setDraft={setNewGoal} exercises={allExercises} mesocycles={mesocycles} errors={createErrors} />
-                            <Button type="submit">Create goal</Button>
+                            <Button type="submit">Crear Meta</Button>
                         </form>
                     </DialogContent>
                 </Dialog>

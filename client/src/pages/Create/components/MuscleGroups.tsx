@@ -74,7 +74,7 @@ export default function MuscleGroupExercisesDialog() {
       return;
     }
     setErrors({});
-    if (notifyResult(await addExercise(validation.data), { title: "Exercise created", description: `${name} was added.` })) {
+    if (notifyResult(await addExercise(validation.data), { title: "Ejercicio creado", description: `Se agregó ${name}.` })) {
       setShowAddExercise(false);
     }
   };
@@ -99,7 +99,7 @@ export default function MuscleGroupExercisesDialog() {
       <Dialog open={openGroup !== null} onOpenChange={() => setOpenGroup(null)}>
         <DialogContent className="bg-grey-bg text-gray-100 sm:max-w-3xl">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-bold">Exercises by muscle group</DialogTitle>
+            <DialogTitle className="text-2xl font-bold">Ejercicios por grupo muscular</DialogTitle>
           </DialogHeader>
           <h3 className="text-xl font-semibold">{openGroup?.name}</h3>
           <ExercisesTable data={exercises} loading={loadingExercises} />
@@ -108,14 +108,14 @@ export default function MuscleGroupExercisesDialog() {
             onClick={openAddExercise}
           >
             <PlusIcon className="mr-2" />
-            Add Exercise
+            Agregar Ejercicio
           </button>
         </DialogContent>
       </Dialog>
       <Dialog open={showAddExercise} onOpenChange={() => setShowAddExercise(false)}>
         <DialogContent className="bg-grey-bg text-gray-100 sm:max-w-3xl">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-bold">Add an exercise</DialogTitle>
+            <DialogTitle className="text-2xl font-bold">Nuevo Ejercicio</DialogTitle>
           </DialogHeader>
           <form
             className="space-y-4"
@@ -138,7 +138,7 @@ export default function MuscleGroupExercisesDialog() {
               <Label htmlFor="method">Método</Label>
               <Select onValueChange={(value) => setNewExercise({ ...newExercise, trainingMethodId: Number(value) })}>
                 <SelectTrigger className="bg-grey-box border-gray-600">
-                  <SelectValue placeholder="Select method" />
+                  <SelectValue placeholder="Elegí un método" />
                 </SelectTrigger>
                 <SelectContent className="bg-grey-boxRoutine">
                   {trainingMethods.map((method) => (
@@ -167,7 +167,7 @@ export default function MuscleGroupExercisesDialog() {
                 onValueChange={(value) => setNewExercise({ ...newExercise, muscleGroupId: Number(value) })}
               >
                 <SelectTrigger className="bg-grey-box border-gray-600">
-                  <SelectValue placeholder="Select muscle group" />
+                  <SelectValue placeholder="Elegí un grupo muscular" />
                 </SelectTrigger>
                 <SelectContent className="bg-grey-boxRoutine">
                   {muscleGroups.map((group) => (
@@ -183,7 +183,7 @@ export default function MuscleGroupExercisesDialog() {
               <Label htmlFor="difficulty">Dificultad</Label>
               <Select onValueChange={(value) => setNewExercise({ ...newExercise, difficulty: value as Difficulty })}>
                 <SelectTrigger className="bg-grey-box border-gray-600">
-                  <SelectValue placeholder="Select difficulty" />
+                  <SelectValue placeholder="Elegí la dificultad" />
                 </SelectTrigger>
                 <SelectContent className="bg-grey-boxRoutine">
                   {options(difficultyLabels).map((option) => (
@@ -199,7 +199,7 @@ export default function MuscleGroupExercisesDialog() {
               <Label htmlFor="movementPattern">Patrón de movimiento</Label>
               <Select onValueChange={(value) => setNewExercise({ ...newExercise, movementPattern: value as MovementPattern })}>
                 <SelectTrigger className="bg-grey-box border-gray-600">
-                  <SelectValue placeholder="Select movement pattern" />
+                  <SelectValue placeholder="Elegí el patrón de movimiento" />
                 </SelectTrigger>
                 <SelectContent className="bg-grey-boxRoutine">
                   {options(movementPatternLabels).map((option) => (
