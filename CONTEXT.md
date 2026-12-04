@@ -26,6 +26,96 @@ El objetivo de este repo es **Waby 1.0**: la app web (React + Express) terminada
 | **Meta** | `Goal` | Objetivo sobre un Ejercicio (reps, peso o segundos) dentro de un Mesociclo (ADR-0004). |
 | **Sobrecarga progresiva** | (derivado) | El progreso de una Meta: el mejor valor entre los Ítems completados de su Ejercicio en los Entrenamientos de su Mesociclo. No se guarda. |
 
+## Modelo de dominio
+
+```mermaid
+classDiagram
+    direction LR
+
+    class User["Usuario"] {
+        username
+        email
+        password
+        name
+        birthdate
+        phone
+        bodyWeightKg
+        heightCm
+        role : USER | ADMIN
+    }
+    class TrainingMethod["Método de entrenamiento"] {
+        name
+        description
+    }
+    class MuscleGroup["Grupo muscular"] {
+        name
+        description
+        image
+    }
+    class Exercise["Ejercicio"] {
+        name
+        description
+        difficulty : EASY | MEDIUM | HARD
+        movementPattern : PUSH | PULL | LEGS | CORE
+        metricType : REPS | TIME
+        image
+        createdAt
+    }
+    class Progression["Progresión"] {
+        order
+        name
+        sets
+        reps
+        seconds
+    }
+    class Mesocycle["Mesociclo"] {
+        name
+        type : STRENGTH | HYPERTROPHY | DELOAD
+        startDate
+        weeks
+    }
+    class Training["Entrenamiento"] {
+        name
+        day
+        completed
+    }
+    class TrainingItem["Ítem de entrenamiento"] {
+        sets
+        reps
+        seconds
+        weightKg
+        restSeconds
+        comment
+        completed
+    }
+    class Goal["Meta"] {
+        targetType : REPS | WEIGHT | SECONDS
+        targetValue
+        /currentValue
+    }
+
+    User "*" --> "1..*" TrainingMethod : practica
+    User "1" *-- "*" Exercise : crea
+    User "1" *-- "*" Mesocycle : planifica
+    User "1" *-- "*" Training : planifica
+    User "1" *-- "*" Goal : se propone
+
+    Exercise "*" --> "1" TrainingMethod : pertenece a
+    Exercise "*" --> "1..*" MuscleGroup : trabaja
+    Exercise "1" *-- "*" Progression : se escalona en
+
+    Mesocycle "0..1" o-- "*" Training : agrupa
+    Training "1" *-- "*" TrainingItem : contiene
+    TrainingItem "*" --> "1" Exercise : ejecuta
+
+    Goal "*" --> "1" Exercise : apunta a
+    Goal "*" --> "0..1" Mesocycle : pertenece a
+```
+
+- `/currentValue` es derivado: no se guarda. Sale de los Ítems completados del Ejercicio de la Meta en los Entrenamientos de su Mesociclo.
+- Una Meta se crea siempre con Mesociclo. Si el Mesociclo se borra, la Meta queda sin él y sin progreso, y sus Entrenamientos quedan sueltos.
+- Un Ítem, una Progresión o una Meta llevan reps o segundos según la forma de medir del Ejercicio.
+
 ## Términos que no se usan
 
 - **Rutina**: decía cosas distintas en el README, en la propuesta y en la ruta `/routines`. En la UI y en los casos de uso se habla de Entrenamientos de un Mesociclo.

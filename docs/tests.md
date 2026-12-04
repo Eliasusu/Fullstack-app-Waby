@@ -32,8 +32,8 @@ pnpm test:e2e          # end-to-end: Playwright
 Salida real de cada comando, sobre el commit indicado. Se vuelve a correr y se reemplaza si cambia el código antes de la entrega.
 
 ```text
-Fecha:  2026-11-25
-Commit: e7f3703 (main)
+Fecha:  2026-12-04
+Commit: b4dfe7e (main)
 
 $ pnpm typecheck
 OK (api, client, e2e, shared)
@@ -49,15 +49,15 @@ $ pnpm test
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 36309.698734
+# duration_ms 9919.888191
 
 $ pnpm test:client
  Test Files  3 passed (3)
       Tests  19 passed (19)
-   Duration  6.27s
+   Duration  1.44s
 
 $ pnpm test:e2e
-  10 passed (1.1m)
+  10 passed (19.9s)
 ```
 
 Formato para una corrida nueva:
