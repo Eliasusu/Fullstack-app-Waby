@@ -142,6 +142,7 @@ Los listados son públicos porque el registro los necesita antes de que haya ses
 | DELETE | `/trainings/:id` | Usuario | — | 204, y se borran sus Ítems | 401, 404 |
 
 - **`mesocycleId`:** tiene que ser un Mesociclo del usuario. Si no, responde 400. `null` lo desasocia.
+- **Día dentro del Mesociclo:** si el Entrenamiento queda asociado, su `day` tiene que caer entre `startDate` y `endDate` del Mesociclo (último día inclusive). Si no, responde 400 con `day`. Vale al crear y al editar, cambiando el día, el Mesociclo o los dos; desasociar (`null`) siempre se puede. Así el progreso de las Metas, que se calcula por clave foránea, no suma Ítems de fuera de las semanas.
 - **Varios por día:** un día puede tener varios Entrenamientos. `?from=2026-11-02&to=2026-11-02` devuelve todos los de ese día.
 
 ## Ítems de entrenamiento
