@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/table"
 import { CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
+import { Button } from "@/components/ui/button"
 import BoxContainer from "@/components/ui/BoxConteiner.tsx"
 import { useTraining } from "@/trainings/training.context.tsx"
 import { formatDay } from "@/lib/dates.ts"
@@ -17,7 +18,7 @@ import { gridBoxWidth } from "@/lib/layout.ts"
 
 
 export const DayRoutine = ({ date }: { date: Date }) => {
-  const { training, loadingDay, getTrainingToDay, updateTraining } = useTraining()
+  const { dayTrainings, training, loadingDay, getTrainingToDay, updateTraining, selectTraining } = useTraining()
 
   useEffect(() => {
     getTrainingToDay(date);
@@ -46,6 +47,24 @@ export const DayRoutine = ({ date }: { date: Date }) => {
           <p>{formatDay(date)}</p>
         </div>
       </CardHeader>
+      {/* La API admite varios Entrenamientos por día (nota 28): se listan todos y se elige cuál ver (#112). */}
+      {!loadingDay && dayTrainings.length > 1 && (
+        <div className="flex flex-wrap gap-2 px-6 pb-2" role="tablist" aria-label="Entrenamientos del día">
+          {dayTrainings.map((item) => (
+            <Button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={item.id === training?.id}
+              variant={item.id === training?.id ? "default" : "outline"}
+              size="sm"
+              onClick={() => selectTraining(item.id)}
+            >
+              {item.name}
+            </Button>
+          ))}
+        </div>
+      )}
       <CardContent className="">
         <div className="border border-white/30 rounded-xl">
           <Table className="">
