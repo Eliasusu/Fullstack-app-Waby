@@ -7,7 +7,7 @@ import { currentUserId } from '../middlewares/auth.js';
 import { findOwnMesocycleForReference } from '../mesocycles/mesocycles.service.js';
 import { Training } from './training.entity.js';
 import { toTrainingDto, toTrainingWithItemsDto } from './training.mapper.js';
-import { findOwnTraining } from './trainings.service.js';
+import { assertDayInsideMesocycle, findOwnTraining } from './trainings.service.js';
 
 const ListQuerySchema = z.object({
     from: DateOnlySchema.optional(),
@@ -16,8 +16,8 @@ const ListQuerySchema = z.object({
 
 /**
  * Resuelve el `mesocycleId` del body: `undefined` no cambia nada, `null` desasocia.
- * TODO(cu): reglas del CU "Crear rutina para un mesociclo" al asociar un Entrenamiento
- * (por ejemplo, que el día caiga dentro del Mesociclo). Hoy solo se controla que sea del usuario.
+ * Solo se acepta un Mesociclo del usuario; el día tiene que caer dentro de sus semanas
+ * (`assertDayInsideMesocycle`, issue #106).
  */
 async function resolveMesocycle(userId: number, mesocycleId: number | null | undefined) {
     if (mesocycleId === undefined) return undefined;
@@ -44,6 +44,7 @@ export async function create(req: Request, res: Response) {
     const userId = currentUserId(req);
     const { mesocycleId, ...data } = parse(CreateTrainingSchema, req.body);
     const mesocycle = await resolveMesocycle(userId, mesocycleId);
+    if (mesocycle) assertDayInsideMesocycle(mesocycle, data.day);
     const training = orm.em.create(Training, { ...data, completed: data.completed ?? false, mesocycle: mesocycle ?? null, user: userId });
     await orm.em.flush();
     res.status(201).json(toTrainingWithItemsDto(await findOwnTraining(orm.em, userId, training.id)));
@@ -54,6 +55,16 @@ export async function update(req: Request, res: Response) {
     const training = await findOwnTraining(orm.em, userId, idParam(req));
     const { mesocycleId, ...data } = parse(UpdateTrainingSchema, req.body);
     const mesocycle = await resolveMesocycle(userId, mesocycleId);
+
+    // Puede cambiar el día, el Mesociclo, los dos o ninguno: se valida la combinación que va a quedar,
+    // antes de tocar la entidad (si falla, no queda nada pendiente en el EntityManager). Solo cuando el
+    // body trae `day` o `mesocycleId`: así se sigue pudiendo corregir el nombre de un Entrenamiento
+    // viejo que ya estaba fuera de rango.
+    if (mesocycleId !== undefined || data.day !== undefined) {
+        const target = mesocycle === undefined ? training.mesocycle : mesocycle;
+        if (target) assertDayInsideMesocycle(target, data.day ?? training.day);
+    }
+
     orm.em.assign(training, data);
     if (mesocycle !== undefined) training.mesocycle = mesocycle;
     await orm.em.flush();
