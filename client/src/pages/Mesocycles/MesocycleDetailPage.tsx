@@ -142,7 +142,7 @@ export default function MesocycleDetailPage() {
                                         {formatDay(training.day)}{training.completed ? ' · Completado' : ''}
                                     </p>
                                 </div>
-                                <Link to={`/calendar?date=${training.day}`} className="text-sm underline">
+                                <Link to={`/calendar?date=${training.day}&training=${training.id}`} className="text-sm underline">
                                     Ver en el calendario
                                 </Link>
                             </li>

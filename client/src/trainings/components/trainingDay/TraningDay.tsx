@@ -101,12 +101,14 @@ const withVolume = (errors: FieldErrors): FieldErrors => {
 const itemLabels = { exerciseId: 'Ejercicio', sets: 'Sets', volume: 'Reps / segundos', weightKg: 'Peso', restSeconds: 'Descanso', comment: 'Comentario' }
 
 export const TrainingDay = () => {
-  const { training, loadingDay, getTrainingToDay, updateTraining, deleteTraining, addTraining, updateTrainingItem, addTrainingItem, deleteTrainingItem } = useTraining()
+  const { dayTrainings, training, loadingDay, getTrainingToDay, updateTraining, deleteTraining, addTraining, updateTrainingItem, addTrainingItem, deleteTrainingItem, selectTraining } = useTraining()
   const { allExercises, getAllExercises } = useExercise()
   const { mesocycles, getMesocycles } = useMesocycles()
 
   // "Ver en el calendario" desde un Mesociclo abre en ese día: /calendar?date=YYYY-MM-DD (nota 79).
+  // Si el día tiene varios Entrenamientos, `training` indica cuál mostrar (#112).
   const [searchParams] = useSearchParams()
+  const preferredTrainingId = Number(searchParams.get('training')) || undefined
   const [date, setDate] = useState<Date>(() => {
     const day = searchParams.get('date')
     return day && /^\d{4}-\d{2}-\d{2}$/.test(day) ? fromDateOnly(day) : new Date()
@@ -135,7 +137,7 @@ export const TrainingDay = () => {
   useEffect(() => {
     getAllExercises()
     getMesocycles()
-    getTrainingToDay(date)
+    getTrainingToDay(date, preferredTrainingId)
   }, [])
 
   useEffect(() => {
@@ -299,6 +301,25 @@ export const TrainingDay = () => {
           </ContextMenuContent>
         )}
       </ContextMenu>
+      {/* La API admite varios Entrenamientos por día (nota 28): se listan todos y se elige cuál ver (#112). */}
+      {!loadingDay && dayTrainings.length > 1 && (
+        <div className="flex flex-wrap gap-2 px-6 pb-2" role="tablist" aria-label="Entrenamientos del día">
+          {dayTrainings.map((item) => (
+            <Button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={item.id === training?.id}
+              variant={item.id === training?.id ? "default" : "outline"}
+              size="sm"
+              onClick={() => selectTraining(item.id)}
+            >
+              {item.name}
+              {item.mesocycle && <span className="ml-1 font-normal opacity-70">· {item.mesocycle.name}</span>}
+            </Button>
+          ))}
+        </div>
+      )}
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <div className="flex items-center space-x-2">
           <Checkbox
