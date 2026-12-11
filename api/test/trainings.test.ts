@@ -186,6 +186,39 @@ describe('mesociclos', () => {
         assert.equal(detached.body.mesocycle, null);
     });
 
+    test('el día de un Entrenamiento asociado tiene que caer dentro del Mesociclo (issue #106)', async () => {
+        const meso = await ana.post('/mesocycles', { name: 'Rango', type: 'STRENGTH', startDate: '2027-03-01', weeks: 2 });
+        const mesocycleId = meso.body.id;
+        assert.equal(meso.body.endDate, '2027-03-14');
+
+        // Los bordes entran: el primero y el último día del Mesociclo.
+        assertStatus(await ana.post('/trainings', { name: 'Primer día', day: '2027-03-01', mesocycleId }), 201);
+        const last = await ana.post('/trainings', { name: 'Último día', day: '2027-03-14', mesocycleId });
+        assertStatus(last, 201);
+
+        // Un día antes del inicio y uno después del fin → 400 con el campo `day`.
+        assertValidationError(await ana.post('/trainings', { name: 'Antes', day: '2027-02-28', mesocycleId }), 'day');
+        assertValidationError(await ana.post('/trainings', { name: 'Después', day: '2027-03-15', mesocycleId }), 'day');
+
+        // Editar el día de uno ya asociado también se controla.
+        assertValidationError(await ana.patch(`/trainings/${last.body.id}`, { day: '2027-03-15' }), 'day');
+
+        // Y asociar a un Mesociclo que no cubre su día.
+        const other = await ana.post('/mesocycles', { name: 'Otro bloque', type: 'DELOAD', startDate: '2027-05-01', weeks: 1 });
+        assertValidationError(await ana.patch(`/trainings/${last.body.id}`, { mesocycleId: other.body.id }), 'day');
+
+        // El rechazo no deja el Entrenamiento a medio cambiar.
+        const kept = await ana.get(`/trainings/${last.body.id}`);
+        assert.equal(kept.body.day, '2027-03-14');
+        assert.equal(kept.body.mesocycle.id, mesocycleId);
+
+        // Desasociar siempre se puede, aunque el día quede fuera de cualquier Mesociclo.
+        const detached = await ana.patch(`/trainings/${last.body.id}`, { mesocycleId: null, day: '2027-06-01' });
+        assertStatus(detached, 200);
+        assert.equal(detached.body.mesocycle, null);
+        assert.equal(detached.body.day, '2027-06-01');
+    });
+
     test('editar', async () => {
         const meso = await ana.post('/mesocycles', { name: 'Descarga', type: 'DELOAD', startDate: '2027-01-04', weeks: 1 });
         const res = await ana.patch(`/mesocycles/${meso.body.id}`, { weeks: 2 });
