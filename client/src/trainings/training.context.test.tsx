@@ -94,9 +94,10 @@ function Probe() {
     )
 }
 
+const click = (name: string) => userEvent.setup().click(screen.getByRole('button', { name }))
+const state = () => screen.getByRole('status').textContent
+
 describe('cambio de día y de usuario', () => {
-    const click = (name: string) => userEvent.setup().click(screen.getByRole('button', { name }))
-    const state = () => screen.getByRole('status').textContent
 
     it('una falla vieja no pisa el día actual', async () => {
         render(<TrainingProvider><Probe /></TrainingProvider>)
@@ -152,5 +153,44 @@ describe('cambio de día y de usuario', () => {
         expect(state()).toBe('error: -')
         rerender(withUser(2))
         expect(state()).toBe('loading: -')
+    })
+})
+
+describe('se vuelve a pedir el mismo día mientras se guarda un cambio', () => {
+    /** Completa el Entrenamiento y, antes de que responda la API, vuelve a pedir el día (como al pasar del Home al calendario). */
+    const reloadWhileSaving = async () => {
+        render(<TrainingProvider><Probe /></TrainingProvider>)
+        await click('día 11')
+        await requests[0].succeed([training(1, 'Antes')])
+
+        let saved = () => { }
+        vi.mocked(updateTrainingReq).mockReturnValue(new Promise((resolve) => { saved = () => resolve({} as never) }))
+        await click('completar')
+        await click('día 11')
+        return () => act(async () => saved())
+    }
+
+    it('muestra el cambio aunque el día ya se haya cargado con los datos viejos', async () => {
+        const save = await reloadWhileSaving()
+        await requests[1].succeed([training(1, 'Antes')])
+        await save()
+        await requests[2].succeed([training(1, 'Después')])
+        expect(state()).toBe('loaded: Después')
+    })
+
+    it('muestra el cambio aunque los datos viejos lleguen al final', async () => {
+        const save = await reloadWhileSaving()
+        await save()
+        await requests[2].succeed([training(1, 'Después')])
+        await requests[1].succeed([training(1, 'Antes')])
+        expect(state()).toBe('loaded: Después')
+    })
+
+    it('si falla la recarga, no queda en "Cargando…"', async () => {
+        const save = await reloadWhileSaving()
+        await save()
+        await requests[2].fail()
+        await requests[1].succeed([training(1, 'Antes')])
+        expect(state()).toBe('error: -')
     })
 })

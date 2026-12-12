@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button"
 import BoxContainer from "@/components/ui/BoxConteiner.tsx"
 import { useTraining } from "@/trainings/training.context.tsx"
 import DayLoadError from "@/trainings/components/DayLoadError.tsx"
+import { dayTitle } from "@/trainings/day-title.ts"
 import { formatDay } from "@/lib/dates.ts"
 import { notifyErrors } from "@/lib/notify.ts"
 import { gridBoxWidth } from "@/lib/layout.ts"
@@ -32,8 +33,6 @@ export const DayRoutine = ({ date }: { date: Date }) => {
     if (!result.ok) notifyErrors(result.errors)
   }
 
-  const dayTitle = { loading: 'Cargando…', error: 'Error al cargar', loaded: training?.name || 'Sin entrenamiento' }[dayStatus]
-
   return (
     <BoxContainer width={gridBoxWidth} height="" padding="my-5">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -44,7 +43,7 @@ export const DayRoutine = ({ date }: { date: Date }) => {
             disabled={!training}
             onClick={toggleCompleted}
           />
-          <CardTitle className="text-xl font-medium">{dayTitle}</CardTitle>
+          <CardTitle className="text-xl font-medium">{dayTitle(dayStatus, training)}</CardTitle>
         </div>
         <div id="day" className="font-light text-white/75 text-xs">
           <p>{formatDay(date)}</p>

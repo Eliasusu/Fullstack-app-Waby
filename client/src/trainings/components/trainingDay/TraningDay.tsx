@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button"
 import BoxContainer from "@/components/ui/BoxConteiner"
 import { useTraining } from "@/trainings/training.context"
 import DayLoadError from "@/trainings/components/DayLoadError.tsx"
+import { dayTitle } from "@/trainings/day-title.ts"
 import {
   Select,
   SelectContent,
@@ -280,8 +281,6 @@ export const TrainingDay = () => {
     )
   }
 
-  const dayTitle = { loading: 'Cargando…', error: 'Error al cargar', loaded: training?.name || 'Sin entrenamiento' }[dayStatus]
-
   return (
     <BoxContainer width={boxWidth} height="" padding="my-5">
       <h2 className="text-2xl font-semibold text-white m-5">Entrenamiento</h2>
@@ -331,7 +330,7 @@ export const TrainingDay = () => {
             disabled={!training}
             onClick={handleToggleCompleted}
           />
-          <CardTitle className="text-xl font-medium">{dayTitle}</CardTitle>
+          <CardTitle className="text-xl font-medium">{dayTitle(dayStatus, training)}</CardTitle>
         </div>
         <div id="day" className="font-light text-white/75 text-xs">
           <p>{formatDay(date)}</p>

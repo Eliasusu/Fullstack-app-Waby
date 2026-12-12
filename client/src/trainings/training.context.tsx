@@ -70,8 +70,8 @@ export const useTraining = () => useContext(TrainingContext);
 
 export const TrainingProvider = ({ children }: { children: ReactNode }) => {
     const [trainings, setTrainings] = useState<Training[]>([]);
-    /** Último día pedido (`YYYY-MM-DD`) y su número de pedido; null si todavía no se pidió ninguno. */
-    const [day, setDay] = useState<{ date: string; request: number } | null>(null);
+    /** Día que se muestra (`YYYY-MM-DD`); null si todavía no se pidió ninguno. */
+    const [day, setDay] = useState<string | null>(null);
     const [dayStatus, setDayStatus] = useState<DayStatus>('loading');
     const [dayTrainings, setDayTrainings] = useState<TrainingWithItems[]>([]);
     const [selectedTrainingId, setSelectedTrainingId] = useState<number | null>(null);
@@ -87,8 +87,8 @@ export const TrainingProvider = ({ children }: { children: ReactNode }) => {
 
     const listLoader = useLoader();
     const dayLoader = useLoader();
-    /** Número del último pedido de día: las respuestas de pedidos anteriores se descartan (nota 62). */
-    const dayRequest = useRef(0);
+    /** Último pedido de un día: las respuestas de pedidos anteriores se descartan (nota 62). */
+    const dayRequest = useRef<{ day: string } | null>(null);
 
     const fetchTrainings = async () => {
         const res = await getTrainingsReq();
@@ -111,11 +111,11 @@ export const TrainingProvider = ({ children }: { children: ReactNode }) => {
         details.some((item) => item.id === preferred) ? preferred! : details[0]?.id ?? null;
 
     const getTrainingToDay = async (date: Date, preferredTrainingId?: number) => {
-        const request = ++dayRequest.current;
-        const isLatest = () => request === dayRequest.current;
         const dayToLoad = toDateOnly(date);
+        const request = dayRequest.current = { day: dayToLoad };
+        const isLatest = () => request === dayRequest.current;
         // Mientras carga no se muestran los entrenamientos de otro día (nota 62).
-        setDay({ date: dayToLoad, request });
+        setDay(dayToLoad);
         setDayStatus('loading');
         setDayTrainings([]);
         setSelectedTrainingId(null);
@@ -135,12 +135,22 @@ export const TrainingProvider = ({ children }: { children: ReactNode }) => {
     const refresh = async (trainingId?: number) => {
         await fetchTrainings();
         // Si desde que empezó el cambio se eligió otro día, no se pisan sus datos (nota 62).
-        if (!day || day.request !== dayRequest.current) return;
-        const details = await fetchDay(day.date);
-        if (day.request !== dayRequest.current) return;
-        setDayTrainings(details);
-        // Se mantiene el Entrenamiento que se estaba mirando (o el que se acaba de cambiar).
-        setSelectedTrainingId((current) => pickTraining(details, trainingId ?? current));
+        if (!day || day !== dayRequest.current?.day) return;
+        // Si otra pantalla está cargando el mismo día, esta recarga la reemplaza: ya incluye el cambio guardado.
+        const request = dayRequest.current = { day };
+        const isLatest = () => request === dayRequest.current;
+        try {
+            const details = await fetchDay(day);
+            if (!isLatest()) return;
+            setDayTrainings(details);
+            // Se mantiene el Entrenamiento que se estaba mirando (o el que se acaba de cambiar).
+            setSelectedTrainingId((current) => pickTraining(details, trainingId ?? current));
+            setDayStatus('loaded');
+        } catch (error) {
+            // Si ya había datos se conservan; si reemplazó a una carga en curso, no puede quedar en "Cargando…".
+            if (isLatest()) setDayStatus((status) => (status === 'loading' ? 'error' : status));
+            throw error;
+        }
     };
 
     const addTraining = (data: CreateTrainingInput) =>
