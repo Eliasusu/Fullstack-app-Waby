@@ -12,13 +12,15 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Button } from "@/components/ui/button"
 import BoxContainer from "@/components/ui/BoxConteiner.tsx"
 import { useTraining } from "@/trainings/training.context.tsx"
+import DayLoadError from "@/trainings/components/DayLoadError.tsx"
+import { dayTitle } from "@/trainings/day-title.ts"
 import { formatDay } from "@/lib/dates.ts"
 import { notifyErrors } from "@/lib/notify.ts"
 import { gridBoxWidth } from "@/lib/layout.ts"
 
 
 export const DayRoutine = ({ date }: { date: Date }) => {
-  const { dayTrainings, training, loadingDay, getTrainingToDay, updateTraining, selectTraining } = useTraining()
+  const { dayTrainings, training, dayStatus, getTrainingToDay, updateTraining, selectTraining } = useTraining()
 
   useEffect(() => {
     getTrainingToDay(date);
@@ -41,14 +43,15 @@ export const DayRoutine = ({ date }: { date: Date }) => {
             disabled={!training}
             onClick={toggleCompleted}
           />
-          <CardTitle className="text-xl font-medium">{loadingDay ? 'Cargando…' : training?.name || 'Sin entrenamiento'}</CardTitle>
+          <CardTitle className="text-xl font-medium">{dayTitle(dayStatus, training)}</CardTitle>
         </div>
         <div id="day" className="font-light text-white/75 text-xs">
           <p>{formatDay(date)}</p>
         </div>
       </CardHeader>
+      {dayStatus === 'error' && <DayLoadError onRetry={() => getTrainingToDay(date)} />}
       {/* La API admite varios Entrenamientos por día (nota 28): se listan todos y se elige cuál ver (#112). */}
-      {!loadingDay && dayTrainings.length > 1 && (
+      {dayStatus === 'loaded' && dayTrainings.length > 1 && (
         <div className="flex flex-wrap gap-2 px-6 pb-2" role="tablist" aria-label="Entrenamientos del día">
           {dayTrainings.map((item) => (
             <Button

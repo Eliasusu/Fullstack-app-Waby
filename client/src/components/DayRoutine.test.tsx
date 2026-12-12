@@ -16,7 +16,7 @@ vi.mock('@/trainings/training.context.tsx', () => ({
     useTraining: () => ({
         dayTrainings,
         training: dayTrainings.find((item) => item.id === selectedId) ?? dayTrainings[0],
-        loadingDay: false,
+        dayStatus: 'loaded',
         getTrainingToDay: vi.fn(),
         updateTraining: vi.fn(),
         selectTraining,

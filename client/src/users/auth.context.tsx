@@ -42,18 +42,24 @@ export const useAuth = () => useContext(AuthContext);
 /**
  * Llama a `reset` cuando cambia el usuario de la sesión (logout, login con otra cuenta, perfil borrado),
  * para que los contextos con datos del usuario no muestren los del anterior (nota 53).
+ *
+ * La verificación de la sesión al cargar la app no cuenta como cambio: no había datos de otro usuario, y el
+ * reset corre después de los efectos de la pantalla, así que borraría el día que la pantalla acaba de pedir.
  */
 export function useResetOnUserChange(reset: () => void) {
-    const { user } = useAuth();
+    const { user, isLoading } = useAuth();
     const userId = user?.id ?? null;
     const previous = useRef(userId);
+    const wasLoading = useRef(isLoading);
     const resetRef = useRef(reset);
     resetRef.current = reset;
     useEffect(() => {
+        const initialCheck = wasLoading.current;
+        wasLoading.current = isLoading;
         if (previous.current === userId) return;
         previous.current = userId;
-        resetRef.current();
-    }, [userId]);
+        if (!initialCheck) resetRef.current();
+    }, [userId, isLoading]);
 }
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {

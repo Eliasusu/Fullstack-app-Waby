@@ -15,6 +15,12 @@ import { toDateOnly } from "@/lib/dates.ts";
 import { attempt, type Result } from "@/lib/result.ts";
 import { useLoader } from "@/lib/load.ts";
 
+/**
+ * Estado de la carga del día (#113). Solo con `loaded` se sabe si el día está vacío: con `error`
+ * puede tener Entrenamientos que no llegaron, así que no se ofrece crear otro.
+ */
+export type DayStatus = 'loading' | 'loaded' | 'error';
+
 interface TrainingState {
     /** Listado (sin ítems), para la actividad y el calendario. */
     trainings: Training[];
@@ -24,8 +30,7 @@ interface TrainingState {
     training: TrainingWithItems | undefined;
     /** true mientras se carga el listado. */
     loadingTrainings: boolean;
-    /** true mientras se cargan los entrenamientos de un día. */
-    loadingDay: boolean;
+    dayStatus: DayStatus;
     getTrainings: () => Promise<void>;
     /**
      * Carga todos los Entrenamientos del día. Si `preferredTrainingId` está entre ellos se muestra
@@ -49,7 +54,7 @@ export const TrainingContext = createContext<TrainingState>({
     dayTrainings: [],
     training: undefined,
     loadingTrainings: false,
-    loadingDay: false,
+    dayStatus: 'loading',
     getTrainings: async () => { },
     getTrainingToDay: async () => { },
     selectTraining: () => { },
@@ -65,8 +70,9 @@ export const useTraining = () => useContext(TrainingContext);
 
 export const TrainingProvider = ({ children }: { children: ReactNode }) => {
     const [trainings, setTrainings] = useState<Training[]>([]);
-    /** Día cargado (`YYYY-MM-DD`); null si todavía no se pidió ninguno. */
+    /** Día que se muestra (`YYYY-MM-DD`); null si todavía no se pidió ninguno. */
     const [day, setDay] = useState<string | null>(null);
+    const [dayStatus, setDayStatus] = useState<DayStatus>('loading');
     const [dayTrainings, setDayTrainings] = useState<TrainingWithItems[]>([]);
     const [selectedTrainingId, setSelectedTrainingId] = useState<number | null>(null);
     // Si el elegido deja de existir (se borró), se muestra el primero del día.
@@ -74,14 +80,15 @@ export const TrainingProvider = ({ children }: { children: ReactNode }) => {
     useResetOnUserChange(() => {
         setTrainings([]);
         setDay(null);
+        setDayStatus('loading');
         setDayTrainings([]);
         setSelectedTrainingId(null);
     });
 
     const listLoader = useLoader();
     const dayLoader = useLoader();
-    /** Número del último pedido de día: las respuestas de pedidos anteriores se descartan (nota 62). */
-    const dayRequest = useRef(0);
+    /** Último pedido de un día: las respuestas de pedidos anteriores se descartan (nota 62). */
+    const dayRequest = useRef<{ day: string } | null>(null);
 
     const fetchTrainings = async () => {
         const res = await getTrainingsReq();
@@ -104,34 +111,46 @@ export const TrainingProvider = ({ children }: { children: ReactNode }) => {
         details.some((item) => item.id === preferred) ? preferred! : details[0]?.id ?? null;
 
     const getTrainingToDay = async (date: Date, preferredTrainingId?: number) => {
-        const request = ++dayRequest.current;
-        const isLatest = () => request === dayRequest.current;
         const dayToLoad = toDateOnly(date);
-        // Mientras carga no se muestran los entrenamientos de otro día; si falla, queda vacío (nota 62).
+        const request = dayRequest.current = { day: dayToLoad };
+        const isLatest = () => request === dayRequest.current;
+        // Mientras carga no se muestran los entrenamientos de otro día (nota 62).
         setDay(dayToLoad);
+        setDayStatus('loading');
         setDayTrainings([]);
         setSelectedTrainingId(null);
-        await dayLoader.run(async () => {
+        const loaded = await dayLoader.run(async () => {
             const details = await fetchDay(dayToLoad);
             if (!isLatest()) return;
             setDayTrainings(details);
             setSelectedTrainingId(pickTraining(details, preferredTrainingId));
+            setDayStatus('loaded');
         });
+        if (!loaded && isLatest()) setDayStatus('error');
     };
 
     const selectTraining = (id: number) => setSelectedTrainingId(id);
 
     /** Después de cada cambio se recargan el listado y los entrenamientos del día abierto (notas 63 y 68). */
     const refresh = async (trainingId?: number) => {
-        const request = dayRequest.current;
         await fetchTrainings();
-        if (!day) return;
-        const details = await fetchDay(day);
-        // Si mientras tanto se eligió otro día, no se pisan sus datos (nota 62).
-        if (request !== dayRequest.current) return;
-        setDayTrainings(details);
-        // Se mantiene el Entrenamiento que se estaba mirando (o el que se acaba de cambiar).
-        setSelectedTrainingId((current) => pickTraining(details, trainingId ?? current));
+        // Si desde que empezó el cambio se eligió otro día, no se pisan sus datos (nota 62).
+        if (!day || day !== dayRequest.current?.day) return;
+        // Si otra pantalla está cargando el mismo día, esta recarga la reemplaza: ya incluye el cambio guardado.
+        const request = dayRequest.current = { day };
+        const isLatest = () => request === dayRequest.current;
+        try {
+            const details = await fetchDay(day);
+            if (!isLatest()) return;
+            setDayTrainings(details);
+            // Se mantiene el Entrenamiento que se estaba mirando (o el que se acaba de cambiar).
+            setSelectedTrainingId((current) => pickTraining(details, trainingId ?? current));
+            setDayStatus('loaded');
+        } catch (error) {
+            // Si ya había datos se conservan; si reemplazó a una carga en curso, no puede quedar en "Cargando…".
+            if (isLatest()) setDayStatus((status) => (status === 'loading' ? 'error' : status));
+            throw error;
+        }
     };
 
     const addTraining = (data: CreateTrainingInput) =>
@@ -172,7 +191,7 @@ export const TrainingProvider = ({ children }: { children: ReactNode }) => {
         });
 
     return (
-        <TrainingContext.Provider value={{ trainings, dayTrainings, training, loadingTrainings: listLoader.loading, loadingDay: dayLoader.loading, getTrainings, getTrainingToDay, selectTraining, addTraining, updateTraining, deleteTraining, addTrainingItem, updateTrainingItem, deleteTrainingItem }}>
+        <TrainingContext.Provider value={{ trainings, dayTrainings, training, loadingTrainings: listLoader.loading, dayStatus, getTrainings, getTrainingToDay, selectTraining, addTraining, updateTraining, deleteTraining, addTrainingItem, updateTrainingItem, deleteTrainingItem }}>
             {children}
         </TrainingContext.Provider>
     );
