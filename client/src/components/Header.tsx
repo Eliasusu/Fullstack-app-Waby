@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import Logo from './ui/logo.tsx'
 import { useAuth } from '@/users/auth.context.tsx';
@@ -40,10 +40,10 @@ export default function Header() {
         </p>
       </div>
       <DropdownMenu>
-        <DropdownMenuTrigger>
+        <DropdownMenuTrigger aria-label="Menú de usuario">
           <Avatar>
-            <AvatarImage src={`https://i.pravatar.cc/150?u=${username}@gmail.com`} alt={username} />
-            <AvatarFallback>{username.charAt(0)}</AvatarFallback>
+            {/* Solo la inicial: no se mandan datos del usuario a un servicio externo de avatares (#114). */}
+            <AvatarFallback className="bg-gray-box2">{username.charAt(0)}</AvatarFallback>
           </Avatar>
         </DropdownMenuTrigger>
         <DropdownMenuContent className="w-56 bg-grey-nav border-white/60">
