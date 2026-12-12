@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import BoxContainer from "@/components/ui/BoxConteiner"
 import { useTraining } from "@/trainings/training.context"
+import DayLoadError from "@/trainings/components/DayLoadError.tsx"
 import {
   Select,
   SelectContent,
@@ -101,7 +102,7 @@ const withVolume = (errors: FieldErrors): FieldErrors => {
 const itemLabels = { exerciseId: 'Ejercicio', sets: 'Sets', volume: 'Reps / segundos', weightKg: 'Peso', restSeconds: 'Descanso', comment: 'Comentario' }
 
 export const TrainingDay = () => {
-  const { dayTrainings, training, loadingDay, getTrainingToDay, updateTraining, deleteTraining, addTraining, updateTrainingItem, addTrainingItem, deleteTrainingItem, selectTraining } = useTraining()
+  const { dayTrainings, training, dayStatus, getTrainingToDay, updateTraining, deleteTraining, addTraining, updateTrainingItem, addTrainingItem, deleteTrainingItem, selectTraining } = useTraining()
   const { allExercises, getAllExercises } = useExercise()
   const { mesocycles, getMesocycles } = useMesocycles()
 
@@ -279,6 +280,8 @@ export const TrainingDay = () => {
     )
   }
 
+  const dayTitle = { loading: 'Cargando…', error: 'Error al cargar', loaded: training?.name || 'Sin entrenamiento' }[dayStatus]
+
   return (
     <BoxContainer width={boxWidth} height="" padding="my-5">
       <h2 className="text-2xl font-semibold text-white m-5">Entrenamiento</h2>
@@ -302,7 +305,7 @@ export const TrainingDay = () => {
         )}
       </ContextMenu>
       {/* La API admite varios Entrenamientos por día (nota 28): se listan todos y se elige cuál ver (#112). */}
-      {!loadingDay && dayTrainings.length > 1 && (
+      {dayStatus === 'loaded' && dayTrainings.length > 1 && (
         <div className="flex flex-wrap gap-2 px-6 pb-2" role="tablist" aria-label="Entrenamientos del día">
           {dayTrainings.map((item) => (
             <Button
@@ -328,12 +331,13 @@ export const TrainingDay = () => {
             disabled={!training}
             onClick={handleToggleCompleted}
           />
-          <CardTitle className="text-xl font-medium">{loadingDay ? 'Cargando…' : training?.name || 'Sin entrenamiento'}</CardTitle>
+          <CardTitle className="text-xl font-medium">{dayTitle}</CardTitle>
         </div>
         <div id="day" className="font-light text-white/75 text-xs">
           <p>{formatDay(date)}</p>
         </div>
       </CardHeader>
+      {dayStatus === 'error' && <DayLoadError onRetry={() => getTrainingToDay(date, preferredTrainingId)} />}
       {training?.mesocycle && (
         <div className="ml-5 mb-6">
           <p className="font-normal text-sm text-white-text/70">{training.mesocycle.name}</p>
@@ -435,8 +439,8 @@ export const TrainingDay = () => {
             </TableBody>
           </Table>
         </div>
-        {/* Mientras carga el día no se ofrece crear: todavía no se sabe si ya tiene entrenamiento (nota 82). */}
-        {loadingDay ? null : training ? (
+        {/* Mientras carga el día, o si falló, no se ofrece crear: no se sabe si ya tiene entrenamiento (nota 82, #113). */}
+        {dayStatus !== 'loaded' ? null : training ? (
           <>
             <Dialog open={isAddItemDialogOpen} onOpenChange={setIsAddItemDialogOpen}>
               <DialogTrigger asChild>
